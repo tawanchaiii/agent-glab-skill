@@ -1,10 +1,10 @@
-# GitLab CLI (glab) Skill for Claude Code
+# GitLab CLI (glab) Agent Skill
 
-A comprehensive Claude Code skill that provides expert guidance for using the GitLab CLI (`glab`) to manage GitLab resources directly from the command line.
+An agent skill that provides expert guidance for using the GitLab CLI (`glab`) to manage GitLab resources directly from the command line.
 
 ## Overview
 
-This skill enables Claude Code to effectively assist with GitLab workflows using the official `glab` CLI tool. It provides detailed knowledge about GitLab operations including merge requests, issues, CI/CD pipelines, repository management, and more.
+This skill enables AI agents to effectively assist with GitLab workflows using the official `glab` CLI tool. It provides detailed knowledge about GitLab operations including merge requests, issues, CI/CD pipelines, repository management, and more.
 
 ## What This Skill Provides
 
@@ -18,7 +18,7 @@ This skill enables Claude Code to effectively assist with GitLab workflows using
 
 ### Installing the Skill
 
-This skill is installed in your `.agents/skills/` directory, and Claude Code accesses it via a symbolic link.
+This skill is installed in your `.agents/skills/` directory, and your agent client accesses it via a symbolic link or natively if supported.
 
 #### Step 1: Clone into `.agents/skills/`
 
@@ -30,10 +30,11 @@ mkdir -p ~/.agents/skills
 git clone https://github.com/tawanchaiii/agent-glab-skill.git ~/.agents/skills/glab
 ```
 
-#### Step 2: Create a symbolic link for Claude Code
+#### Step 2: Create a symbolic link for your agent client (if needed)
 
-Claude Code loads skills from its own skills directory. Create a symbolic link pointing to the `.agents/skills/` location:
+If your agent client does not natively scan `~/.agents/skills/`, create a symbolic link from its skills directory to the `.agents/skills/` location. Below are examples for common clients:
 
+**Claude Code:**
 ```bash
 # For project-specific installation
 mkdir -p .claude/skills
@@ -57,7 +58,7 @@ After installation, your directory structure will be:
 ├── CHANGELOG.md
 └── LICENSE
 
-.claude/skills/glab -> ~/.agents/skills/glab/   # Symbolic link
+.claude/skills/glab -> ~/.agents/skills/glab/   # Symbolic link example
 ```
 
 #### Why `.agents/skills/`?
@@ -74,7 +75,7 @@ Agents and platforms that scan `~/.agents/skills/` include:
 | **fast-agent** | `.agents/skills/` | [fast-agent Docs](https://fast-agent.ai/agents/skills/) |
 | **Agent Skills Spec** | `.agents/skills/` | [agentskills.io](https://agentskills.io/client-implementation/adding-skills-support) |
 
-By installing into `~/.agents/skills/` and symlinking to Claude Code's directory, the skill remains available to other agents while Claude Code gets seamless access via its native path.
+By installing into `~/.agents/skills/` and symlinking to your agent client's directory (if needed), the skill remains available across multiple agents while each gets seamless access via its native path.
 
 ### Installing glab CLI
 
@@ -115,13 +116,13 @@ For more installation options, visit: https://gitlab.com/gitlab-org/cli
 
 ## Usage
 
-Once installed, Claude Code will automatically detect when you need GitLab CLI assistance and can invoke this skill. You can also explicitly invoke it:
+Once installed, your agent will automatically detect when you need GitLab CLI assistance and can invoke this skill. You can also explicitly invoke it:
 
 ```
-@claude using the glab skill, help me create a merge request
+@agent using the glab skill, help me create a merge request
 ```
 
-Or simply ask Claude Code to perform GitLab operations:
+Or simply ask your agent to perform GitLab operations:
 
 ```
 Can you list my open merge requests?
@@ -166,7 +167,7 @@ The main skill file is concise and focused on:
 - Quick lookup of common flags and patterns
 
 ### Tool Restrictions
-The skill is configured with `allowed-tools: Bash, Read, Grep, Glob` to ensure Claude Code can:
+The skill is configured with `allowed-tools: Bash, Read, Grep, Glob` to ensure the agent can:
 - Execute glab commands via Bash
 - Read configuration and reference files as needed
 - Search for relevant files and patterns
@@ -192,7 +193,7 @@ Rather than memorizing commands, the skill teaches:
 
 ### Context-Aware Assistance
 
-The skill helps Claude Code:
+The skill helps the agent:
 - Detect when authentication is needed
 - Identify repository context issues
 - Suggest appropriate flags and options
@@ -204,7 +205,7 @@ Full support for GitLab.com and self-hosted instances with environment variable 
 
 ## Examples
 
-After installation, Claude Code can help with tasks like:
+After installation, your agent can help with tasks like:
 
 **Creating a merge request:**
 ```
@@ -247,23 +248,26 @@ This skill is designed to be comprehensive and up-to-date. If you find commands 
 
 ## Requirements
 
-- Claude Code with Skills support
+- An AI agent client with Skills support (e.g., Claude Code, OpenAI Codex, GitHub Copilot)
 - glab CLI tool installed and in PATH
 - Authenticated GitLab account (via `glab auth login`)
 - Git repository context for repository-specific operations
 
 ## Troubleshooting
 
-If Claude Code doesn't recognize the skill:
+If your agent doesn't recognize the skill:
 1. Verify the source is in `~/.agents/skills/glab/`
-2. Verify the symbolic link exists and points to the correct location:
+2. Verify your agent's skills directory has access (via symlink or native scan):
    ```bash
+   # For Claude Code
    ls -la .claude/skills/glab
-   # or
    ls -la ~/.claude/skills/glab
+
+   # For OpenAI Codex
+   ls -la ~/.codex/skills/glab
    ```
 3. Ensure SKILL.md exists and has valid YAML frontmatter
-4. Restart Claude Code if necessary
+4. Restart your agent client if necessary
 
 If glab commands fail:
 1. Verify installation: `glab --version`
@@ -278,7 +282,7 @@ If glab commands fail:
 
 ## License
 
-This skill is provided as a community resource for Claude Code users working with GitLab.
+This skill is provided as a community resource for AI agent users working with GitLab.
 
 ## Version
 
