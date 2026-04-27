@@ -286,6 +286,6 @@ This skill is provided as a community resource for AI agent users working with G
 
 ## Version
 
-Version: 1.0.0
-Last Updated: November 2025
-Compatible with: glab v1.40.0+
+Version: 1.1.0-v19.0
+Last Updated: April 2026
+Compatible with: glab v1.93.0+
