@@ -12,9 +12,10 @@ Provides guidance for using `glab`, the official GitLab CLI, to perform GitLab o
 
 Invoke when the user needs to:
 - Create, review, or manage merge requests
-- Work with GitLab issues
-- Monitor or trigger CI/CD pipelines
+- Work with GitLab issues, incidents, or work items
+- Monitor or trigger CI/CD pipelines and jobs
 - Clone or manage repositories
+- Manage runners, variables, releases, snippets, or tokens
 - Perform any GitLab operation from the command line
 
 ## Prerequisites
@@ -25,6 +26,23 @@ glab --version
 ```
 
 If not installed, inform the user and provide platform-specific installation guidance.
+
+## Installation
+
+Official binaries and installation methods are available in the GLab README.
+
+- **Homebrew** (officially supported for macOS, Linux, WSL):
+  ```bash
+  brew install glab
+  brew upgrade glab
+  ```
+- **Download binaries** from the releases page.
+- **Build from source**:
+  ```bash
+  git clone https://gitlab.com/gitlab-org/cli.git
+  make build
+  make install
+  ```
 
 ## Authentication Quick Start
 
@@ -40,9 +58,20 @@ glab auth status
 # For self-hosted GitLab
 glab auth login --hostname gitlab.example.org
 
+# Using a personal access token from a file
+glab auth login --stdin < myaccesstoken.txt
+
 # Using environment variables
 export GITLAB_TOKEN=your-token
 export GITLAB_HOST=gitlab.example.org  # for self-hosted
+```
+
+### CI Job Token Auto-login
+
+Set `GLAB_ENABLE_CI_AUTOLOGIN=true` to enable auto-login in GitLab CI. When enabled, glab detects if it's running in a GitLab CI job (via `GITLAB_CI`) and uses predefined CI/CD variables (`CI_SERVER_FQDN`, `CI_JOB_TOKEN`, etc.) to sign in. `GITLAB_TOKEN`, `GITLAB_ACCESS_TOKEN`, and `OAUTH_TOKEN` take precedence over `CI_JOB_TOKEN`.
+
+```bash
+GLAB_ENABLE_CI_AUTOLOGIN=true glab release list -R $CI_PROJECT_PATH
 ```
 
 ## Core Workflows
@@ -58,6 +87,12 @@ glab mr create --title "Add feature" --description "Implements X"
 
 # With reviewers and labels
 glab mr create --title "Fix bug" --reviewer=alice,bob --label="bug,urgent"
+
+# Create draft MR
+glab mr create --draft
+
+# Create MR linked to an issue
+glab mr create 123
 ```
 
 ### Reviewing Merge Requests
@@ -74,6 +109,9 @@ glab mr approve <mr-number>
 
 # 4. Add review comments
 glab mr note <mr-number> -m "Please update tests"
+
+# 5. Add a to-do item for the MR
+glab mr todo <mr-number>
 ```
 
 ### Managing Issues
@@ -87,13 +125,16 @@ glab mr create --title "Fix login" --description "Closes #<issue-number>"
 
 # List your assigned issues
 glab issue list --assignee=@me
+
+# Create a confidential issue
+glab issue create --title "Security issue" --confidential
 ```
 
 ### Monitoring CI/CD
 
 ```bash
-# Watch pipeline in progress
-glab pipeline ci view
+# Watch pipeline in progress (interactive)
+glab ci view
 
 # Check pipeline status
 glab ci status
@@ -106,7 +147,37 @@ glab ci retry
 
 # Lint CI config before pushing
 glab ci lint
+
+# Download job artifacts
+glab job artifact <ref> <job-name> --path="./artifacts"
 ```
+
+## Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `BROWSER` | Web browser to use for opening links. |
+| `DEBUG` | Set to `true` to output more logging (Git commands, aliases, DNS errors). |
+| `FORCE_HYPERLINKS` | Set to `true` to force hyperlinks even when not outputting to a TTY. |
+| `GITLAB_CLIENT_ID` | Custom OAuth 2.0 `client_id`. Defaults to GitLab.com client ID. |
+| `GITLAB_HOST` or `GL_HOST` | URL of GitLab Self-Managed or GitLab Dedicated. Defaults to `https://gitlab.com`. |
+| `GITLAB_TOKEN` | Authentication token for API requests. Overrides stored credentials. |
+| `GLAB_CHECK_UPDATE` | Set to `true` to force an update check. |
+| `GLAB_CONFIG_DIR` | Directory path to override the global configuration location. |
+| `GLAB_DEBUG_HTTP` | Set to `true` to output HTTP transport info (request/response). |
+| `GLAB_ENABLE_CI_AUTOLOGIN` | Set to `true` to enable auto-login in GitLab CI. |
+| `GLAB_SEND_TELEMETRY` | Set to `false` to disable telemetry. |
+| `GLAMOUR_STYLE` | Markdown renderer style: `dark`, `light`, `notty`, or custom. |
+| `NO_COLOR` | Set to any value to disable ANSI color output. |
+| `NO_PROMPT` | Set to `true` to disable prompts. |
+| `REMOTE_ALIAS` or `GIT_REMOTE_URL_VAR` | Git remote variable/alias containing the GitLab URL. |
+| `VISUAL`, `EDITOR` | Editor tool for authoring text (in order of precedence). |
+
+### Token and Environment Variable Precedence
+
+GLab uses tokens in this order:
+1. Environment variable (`GITLAB_TOKEN`)
+2. Configuration file (`$HOME/.config/glab-cli/config.yml`)
 
 ## Common Patterns
 
@@ -124,7 +195,7 @@ Set hostname for all commands:
 ```bash
 export GITLAB_HOST=gitlab.example.org
 # or per-command
-glab repo clone gitlab.example.org/owner/repo
+GITLAB_HOST=gitlab.example.org glab repo clone owner/repo
 ```
 
 ### Automation and Scripting
@@ -153,6 +224,28 @@ glab api --paginate "projects/:id/pipelines/123/jobs?per_page=100"
 glab api --method POST projects/:id/issues --field title="Bug" --field description="Details"
 ```
 
+## Configuration
+
+Configuration levels (highest priority first):
+1. `$GLAB_CONFIG_DIR/config.yml`
+2. `~/.config/glab-cli/config.yml` (legacy, backward compatibility)
+3. `$XDG_CONFIG_HOME/glab-cli/config.yml` (platform-specific XDG)
+4. `$XDG_CONFIG_DIRS/glab-cli/config.yml` (system-wide, default `/etc/xdg`)
+
+```bash
+# Set global config
+glab config set --global editor vim
+
+# Set per-host config
+glab config set editor vim --host gitlab.example.org
+
+# Set in current repository
+glab config set editor vim
+
+# View config
+glab config get
+```
+
 ## Best Practices
 
 1. **Verify authentication** before executing commands: `glab auth status`
@@ -177,15 +270,56 @@ glab api --method POST projects/:id/issues --field title="Bug" --field descripti
 - `glab issue close <number>` - Close issue
 
 **CI/CD:**
-- `glab pipeline ci view` - Watch pipeline
+- `glab ci view` - Watch pipeline
 - `glab ci status` - Check status
-- `glab ci lint` - Validate .gitlab-ci.yml
+- `glab ci lint` - Validate `.gitlab-ci.yml`
 - `glab ci retry` - Retry failed pipeline
 
 **Repository:**
 - `glab repo clone owner/repo` - Clone repository
 - `glab repo view` - View repo details
 - `glab repo fork` - Fork repository
+
+## Complete Command List
+
+- `glab alias` - Create command shortcuts
+- `glab api` - Make authenticated API requests
+- `glab attestation` - Manage artifact attestations
+- `glab auth` - Authentication management
+- `glab changelog` - Generate changelogs
+- `glab check-update` - Check for updates
+- `glab ci` - CI/CD pipeline operations
+- `glab cluster` - Kubernetes cluster management
+- `glab completion` - Shell completion scripts
+- `glab config` - Configuration management
+- `glab deploy-key` - Deploy key management
+- `glab duo` - GitLab Duo AI features
+- `glab gpg-key` - GPG key management
+- `glab incident` - Incident management
+- `glab issue` - Issue tracking
+- `glab iteration` - Iteration management
+- `glab job` - CI/CD job operations
+- `glab label` - Label management
+- `glab mcp` - Model Context Protocol server (EXPERIMENTAL)
+- `glab milestone` - Milestone management
+- `glab mr` - Merge request operations
+- `glab opentofu` - OpenTofu/Terraform integration
+- `glab release` - Release management
+- `glab repo` - Repository operations
+- `glab runner` - CI/CD runner management
+- `glab runner-controller` - Runner controller management (EXPERIMENTAL)
+- `glab schedule` - Pipeline schedule management
+- `glab search` - Search across GitLab
+- `glab securefile` - Secure file management
+- `glab snippet` - Snippet operations
+- `glab ssh-key` - SSH key management
+- `glab stack` - Stacked diffs (EXPERIMENTAL)
+- `glab todo` - To-do list management
+- `glab token` - Access token management
+- `glab user` - User operations
+- `glab variable` - CI/CD variable management
+- `glab version` - Show version
+- `glab work-items` - Work items management (EXPERIMENTAL)
 
 ## Progressive Disclosure
 
@@ -197,7 +331,7 @@ For detailed command documentation, refer to:
 Load these references when:
 - User needs specific flag or option details
 - Troubleshooting authentication or connection issues
-- Working with advanced features (API, schedules, variables, etc.)
+- Working with advanced features (API, schedules, variables, runners, etc.)
 
 ## Common Issues Quick Fixes
 
@@ -220,3 +354,4 @@ For detailed troubleshooting, load **references/troubleshooting.md**.
 - Use `--output=json` for scripting and automation
 - Multiple GitLab accounts can be authenticated simultaneously
 - Commands respect Git configuration and current repository context
+- Experimental features (`mcp`, `runner-controller`, `stack`, `work-items`) are not guaranteed to be stable

@@ -7,7 +7,7 @@ A condensed reference for the most commonly used GitLab CLI commands.
 ```bash
 glab auth login                    # Interactive login
 glab auth status                   # Check auth status
-echo "token" | glab auth login --stdin  # Login with token
+glab auth login --stdin            # Login with token from stdin
 ```
 
 ## Merge Requests
@@ -30,6 +30,7 @@ glab mr checkout 123               # Checkout MR branch
 glab mr approve 123                # Approve MR
 glab mr merge 123                  # Merge MR
 glab mr note 123 -m "Comment"      # Add comment
+glab mr todo 123                   # Add to-do item for MR
 ```
 
 ## Issues
@@ -51,7 +52,7 @@ glab issue close 456               # Close issue
 
 ```bash
 # Pipelines
-glab pipeline ci view              # Watch pipeline
+glab ci view                       # Watch pipeline (interactive)
 glab ci list                       # List pipelines
 glab ci status                     # Pipeline status
 glab ci trace                      # View logs
@@ -61,6 +62,9 @@ glab ci run                        # Trigger pipeline
 glab ci lint                       # Lint .gitlab-ci.yml
 glab ci retry                      # Retry pipeline
 glab ci cancel                     # Cancel pipeline
+
+# Jobs
+glab job artifact <ref> <job>      # Download job artifacts
 ```
 
 ## Repository
@@ -94,6 +98,9 @@ glab api --method POST projects/:id/issues \
 ```bash
 GITLAB_TOKEN=xxx                   # API token
 GITLAB_HOST=gitlab.example.org     # Self-hosted GitLab
+GLAB_ENABLE_CI_AUTOLOGIN=true      # Enable CI auto-login
+GLAB_CONFIG_DIR=/path              # Override config directory
+NO_COLOR=1                         # Disable colors
 ```
 
 ## Configuration
@@ -101,12 +108,14 @@ GITLAB_HOST=gitlab.example.org     # Self-hosted GitLab
 ```bash
 glab config get                    # View configuration
 glab config set key value          # Set config value
+glab config set -g host gitlab.example.com  # Set default host
 ```
 
 ## Complete Command List
 
 - `glab alias` - Create command shortcuts
 - `glab api` - Make API calls
+- `glab attestation` - Manage artifact attestations
 - `glab auth` - Authentication management
 - `glab changelog` - Generate changelogs
 - `glab check-update` - Check for updates
@@ -116,24 +125,32 @@ glab config set key value          # Set config value
 - `glab config` - Configuration management
 - `glab deploy-key` - Deploy key management
 - `glab duo` - GitLab Duo AI features
+- `glab gpg-key` - GPG key management
 - `glab incident` - Incident management
 - `glab issue` - Issue tracking
 - `glab iteration` - Iteration management
 - `glab job` - CI job operations
 - `glab label` - Label management
+- `glab mcp` - Model Context Protocol server (EXPERIMENTAL)
+- `glab milestone` - Milestone management
 - `glab mr` - Merge request operations
-- `glab opentofu` - OpenTofu integration
+- `glab opentofu` - OpenTofu/Terraform integration
 - `glab release` - Release management
 - `glab repo` - Repository operations
+- `glab runner` - CI/CD runner management
+- `glab runner-controller` - Runner controller management (EXPERIMENTAL)
 - `glab schedule` - Pipeline schedule management
+- `glab search` - Search across GitLab
 - `glab securefile` - Secure file management
 - `glab snippet` - Snippet operations
 - `glab ssh-key` - SSH key management
-- `glab stack` - Stack management
+- `glab stack` - Stacked diffs (EXPERIMENTAL)
+- `glab todo` - To-do list management
 - `glab token` - Access token management
 - `glab user` - User operations
 - `glab variable` - CI/CD variable management
 - `glab version` - Show version
+- `glab work-items` - Work items management (EXPERIMENTAL)
 
 ## Tips
 
@@ -143,3 +160,4 @@ glab config set key value          # Set config value
 4. Most commands have `--web` flag to open in browser
 5. Use `--output=json` for scripting
 6. Enable completion: `glab completion --shell bash`
+7. Set `GLAB_ENABLE_CI_AUTOLOGIN=true` for CI auto-login

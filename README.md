@@ -18,21 +18,35 @@ This skill enables Claude Code to effectively assist with GitLab workflows using
 
 ### Installing the Skill
 
-This skill should be placed in your Claude Code skills directory:
+This skill is installed in your `.agents/skills/` directory, and Claude Code accesses it via a symbolic link.
+
+#### Step 1: Clone into `.agents/skills/`
+
+```bash
+# Create the skills directory if it doesn't exist
+mkdir -p ~/.agents/skills
+
+# Clone the repository
+git clone https://github.com/tawanchaiii/agent-glab-skill.git ~/.agents/skills/glab
+```
+
+#### Step 2: Create a symbolic link for Claude Code
+
+Claude Code loads skills from its own skills directory. Create a symbolic link pointing to the `.agents/skills/` location:
 
 ```bash
 # For project-specific installation
 mkdir -p .claude/skills
-git clone https://github.com/henricook/claude-glab-skill .claude/skills/glab
+ln -s ~/.agents/skills/glab .claude/skills/glab
 
 # For personal/global installation
 mkdir -p ~/.claude/skills
-git clone https://github.com/henricook/claude-glab-skill ~/.claude/skills/glab
+ln -s ~/.agents/skills/glab ~/.claude/skills/glab
 ```
 
 After installation, your directory structure will be:
 ```
-.claude/skills/glab/
+~/.agents/skills/glab/                # Source of truth
 ├── SKILL.md                          # Core skill (~200 lines, loaded when skill invoked)
 ├── references/                       # Detailed docs (loaded only as needed)
 │   ├── commands-detailed.md          # Comprehensive command reference
@@ -42,7 +56,25 @@ After installation, your directory structure will be:
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md
 └── LICENSE
+
+.claude/skills/glab -> ~/.agents/skills/glab/   # Symbolic link
 ```
+
+#### Why `.agents/skills/`?
+
+The `~/.agents/skills/` path is a widely-adopted convention for **cross-client skill sharing** across multiple AI agent platforms. While each client has its own native skills directory (e.g., `~/.claude/skills/` for Claude Code, `~/.codex/skills/` for OpenAI Codex), installing skills in `~/.agents/skills/` makes them automatically discoverable by any compliant agent.
+
+Agents and platforms that scan `~/.agents/skills/` include:
+
+| Platform | Discovery Path | Reference |
+|----------|---------------|-----------|
+| **OpenAI Codex** | `~/.agents/skills/` (recursive) | [OpenAI Codex Docs](https://developers.openai.com/codex/skills/create-skill) |
+| **VS Code / GitHub Copilot** | `~/.agents/skills/` | [VS Code Agent Skills](https://code.visualstudio.com/docs/copilot/customization/agent-skills) |
+| **Docker Agent** | `~/.agents/skills/` (recursive) | [Docker Agent Skills](https://docker.github.io/docker-agent/features/skills/) |
+| **fast-agent** | `.agents/skills/` | [fast-agent Docs](https://fast-agent.ai/agents/skills/) |
+| **Agent Skills Spec** | `.agents/skills/` | [agentskills.io](https://agentskills.io/client-implementation/adding-skills-support) |
+
+By installing into `~/.agents/skills/` and symlinking to Claude Code's directory, the skill remains available to other agents while Claude Code gets seamless access via its native path.
 
 ### Installing glab CLI
 
@@ -206,10 +238,12 @@ The skill automatically adapts to:
 
 This skill is designed to be comprehensive and up-to-date. If you find commands or workflows that should be added, please contribute:
 
-1. Test your additions with actual glab usage
-2. Follow the imperative/infinitive writing style established in SKILL.md
-3. Include practical examples
-4. Update this README if adding major new sections
+1. Fork the repository: `https://github.com/tawanchaiii/agent-glab-skill.git`
+2. Test your additions with actual glab usage
+3. Follow the imperative/infinitive writing style established in SKILL.md
+4. Include practical examples
+5. Update this README if adding major new sections
+6. Submit a pull request
 
 ## Requirements
 
@@ -221,9 +255,15 @@ This skill is designed to be comprehensive and up-to-date. If you find commands 
 ## Troubleshooting
 
 If Claude Code doesn't recognize the skill:
-1. Verify the skill is in `.claude/skills/glab/` or `~/.claude/skills/glab/`
-2. Ensure SKILL.md exists and has valid YAML frontmatter
-3. Restart Claude Code if necessary
+1. Verify the source is in `~/.agents/skills/glab/`
+2. Verify the symbolic link exists and points to the correct location:
+   ```bash
+   ls -la .claude/skills/glab
+   # or
+   ls -la ~/.claude/skills/glab
+   ```
+3. Ensure SKILL.md exists and has valid YAML frontmatter
+4. Restart Claude Code if necessary
 
 If glab commands fail:
 1. Verify installation: `glab --version`
@@ -233,7 +273,7 @@ If glab commands fail:
 ## Resources
 
 - **glab Official Repository**: https://gitlab.com/gitlab-org/cli
-- **GitLab CLI Documentation**: https://docs.gitlab.com/editor_extensions/gitlab_cli/
+- **GitLab CLI Documentation**: https://docs.gitlab.com/cli/
 - **Claude Code Skills**: https://docs.claude.com/en/docs/claude-code/skills
 
 ## License

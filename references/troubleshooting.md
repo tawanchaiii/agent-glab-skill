@@ -89,7 +89,7 @@ failed to get current user: GET https://gitlab.com/api/v4/user: 401 {message: 40
    glab auth login --hostname gitlab.com --token YOUR_TOKEN
    ```
 
-4. Verify token has correct scopes (api, read_user, write_repository)
+4. Verify token has correct scopes (`api`, `read_user`, `write_repository`)
 
 5. For self-hosted GitLab, ensure correct hostname:
    ```bash
@@ -113,11 +113,11 @@ insufficient permissions
 
 **Solutions:**
 1. Create new token with required scopes:
-   - api
-   - read_api
-   - read_user
-   - write_repository
-   - read_repository
+   - `api`
+   - `read_api`
+   - `read_user`
+   - `write_repository`
+   - `read_repository`
 
 2. Verify project access in GitLab web UI
 
@@ -143,6 +143,30 @@ glab auth status
 # Use specific host for command
 glab mr list -R gitlab.example.org/namespace/project
 ```
+
+### CI Auto-login Issues
+
+**Issue:** CI auto-login not working in GitLab CI jobs
+
+**Solutions:**
+1. Ensure `GLAB_ENABLE_CI_AUTOLOGIN` is set:
+   ```bash
+   export GLAB_ENABLE_CI_AUTOLOGIN=true
+   ```
+
+2. Verify predefined CI/CD variables are available:
+   ```bash
+   echo $CI_SERVER_FQDN
+   echo $CI_JOB_TOKEN
+   ```
+
+3. Check if the command supports `CI_JOB_TOKEN`:
+   Not all commands support CI job tokens. See GitLab documentation for supported commands.
+
+4. If `GITLAB_TOKEN` is set, it takes precedence over `CI_JOB_TOKEN`:
+   ```bash
+   unset GITLAB_TOKEN
+   ```
 
 ## Repository Context Issues
 
@@ -306,7 +330,7 @@ cannot merge: pipeline must succeed
 
 2. View pipeline details:
    ```bash
-   glab pipeline ci view
+   glab ci view
    ```
 
 3. Fix pipeline failures and retry:
@@ -471,6 +495,16 @@ x509: certificate signed by unknown authority
    git config --global http.sslCAInfo /path/to/cert.pem
    ```
 
+4. Configure glab to skip TLS verification:
+   ```bash
+   glab config set skip_tls_verify true --host gitlab.example.com
+   ```
+
+5. Or configure glab to use a self-signed CA:
+   ```bash
+   glab config set ca_cert /path/to/server.pem --host gitlab.example.com
+   ```
+
 ## Environment Variable Issues
 
 ### GITLAB_HOST Not Recognized
@@ -492,6 +526,11 @@ x509: certificate signed by unknown authority
 3. Or use flag for each command:
    ```bash
    glab mr list -R gitlab.example.org/owner/repo
+   ```
+
+4. Set default host in config:
+   ```bash
+   glab config set -g host gitlab.example.com
    ```
 
 ### GITLAB_TOKEN Not Working
@@ -612,6 +651,27 @@ failed to load config
    vim ~/.config/glab-cli/config.yml
    ```
 
+### Legacy vs XDG Config Locations
+
+**Issue:** Warning about config file location
+
+**Cause:**
+- Config exists in both legacy (`~/.config/glab-cli/config.yml`) and platform-specific XDG locations
+
+**Solutions:**
+1. Consolidate to one location:
+   ```bash
+   # Linux/macOS
+   mv ~/.config/glab-cli/config.yml ~/.config/glab-cli/config.yml.bak
+   # Let glab recreate in the correct location
+   glab auth login
+   ```
+
+2. Or set `GLAB_CONFIG_DIR` explicitly:
+   ```bash
+   export GLAB_CONFIG_DIR=~/.config/glab-cli
+   ```
+
 ## General Troubleshooting Steps
 
 When encountering any error:
@@ -659,7 +719,7 @@ When encountering any error:
 
 If issues persist:
 
-1. Check glab documentation: https://docs.gitlab.com/editor_extensions/gitlab_cli/
+1. Check glab documentation: https://docs.gitlab.com/cli/
 2. Search glab issues: https://gitlab.com/gitlab-org/cli/-/issues
 3. Create a new issue with:
    - glab version

@@ -86,6 +86,9 @@ glab mr reopen 123
 # Add note/comment to MR
 glab mr note 123 -m "Looks good to me"
 
+# Add a to-do item to MR
+glab mr todo 123
+
 # Update MR title
 glab mr update 123 --title "New title"
 
@@ -190,7 +193,7 @@ glab issue unsubscribe 456
 ### Viewing Pipelines
 ```bash
 # Watch pipeline in progress (interactive)
-glab pipeline ci view
+glab ci view
 
 # List recent pipelines
 glab ci list
@@ -256,12 +259,22 @@ glab ci lint --path=.gitlab-ci.yml
 
 # View CI configuration
 glab ci config
+```
 
-# Get CI job artifacts
-glab ci artifact <job-id>
+## CI/CD Jobs
 
-# Download artifacts to specific path
-glab ci artifact <job-id> -p path/to/download
+```bash
+# Download artifacts from a job
+glab job artifact <ref-name> <job-name>
+
+# Download to specific path
+glab job artifact <ref-name> <job-name> --path="artifacts/"
+
+# List artifact paths without downloading
+glab job artifact <ref-name> <job-name> --list-paths
+
+# Download MR pipeline artifacts
+glab job artifact refs/merge-requests/123/head build
 ```
 
 ## Repository Operations
@@ -484,6 +497,93 @@ glab variable export > variables.json
 glab variable import < variables.json
 ```
 
+## Runners
+
+```bash
+# List runners
+glab runner list
+
+# Update a runner
+glab runner update <runner-id>
+```
+
+## Runner Controllers (EXPERIMENTAL)
+
+```bash
+# List runner controllers
+glab runner-controller list
+
+# Create runner controller
+glab runner-controller create
+
+# Delete runner controller
+glab runner-controller delete <id>
+
+# Update runner controller
+glab runner-controller update <id>
+
+# Manage runner controller tokens
+glab runner-controller token
+
+# Manage runner controller scopes
+glab runner-controller scope
+```
+
+## To-Do List
+
+```bash
+# List to-do items
+glab todo list
+
+# Mark to-do as done
+glab todo done 123
+
+# Mark all to-dos as done
+glab todo done --all
+```
+
+## Work Items (EXPERIMENTAL)
+
+```bash
+# List work items in a project or group
+glab work-items list
+```
+
+## Stack / Stacked Diffs (EXPERIMENTAL)
+
+```bash
+# Create a new stacked diff
+glab stack create cool-new-feature
+
+# Sync the stack with remote
+glab stack sync
+
+# List all entries in the stack
+glab stack list
+
+# Switch between stacks
+glab stack switch
+
+# Reorder a stack of merge requests
+glab stack reorder
+
+# Amend changes to a stacked diff
+glab stack amend
+
+# Move to the first diff in the stack
+glab stack first
+
+# Move to the next diff in the stack
+glab stack next
+```
+
+## Model Context Protocol (MCP) (EXPERIMENTAL)
+
+```bash
+# Serve MCP server for AI assistant integration
+glab mcp serve
+```
+
 ## Additional Commands
 
 ### Aliases
@@ -513,6 +613,18 @@ glab ssh-key add ~/.ssh/id_rsa.pub --title "Work laptop"
 glab ssh-key delete <key-id>
 ```
 
+### GPG Keys
+```bash
+# List GPG keys
+glab gpg-key list
+
+# Add GPG key
+glab gpg-key add <key>
+
+# Delete GPG key
+glab gpg-key delete <key-id>
+```
+
 ### Deploy Keys
 ```bash
 # List deploy keys
@@ -540,12 +652,39 @@ glab schedule run <schedule-id>
 glab schedule delete <schedule-id>
 ```
 
+### Incidents
+```bash
+# List incidents
+glab incident list
+
+# View incident
+glab incident view <id>
+```
+
+### Attestations
+```bash
+# Manage artifact attestations
+glab attestation
+```
+
+### Tokens
+```bash
+# Manage personal, project, or group tokens
+glab token
+```
+
+### OpenTofu / Terraform
+```bash
+# Work with the OpenTofu or Terraform integration
+glab opentofu
+```
+
 ## Common Flags Across Commands
 
 Most glab commands support these common flags:
 
 - `--help`, `-h` - Show help for command
-- `--repo`, `-R` - Specify repository (format: OWNER/REPO)
+- `--repo`, `-R` - Specify repository (format: OWNER/REPO or GROUP/NAMESPACE/REPO)
 - `--web`, `-w` - Open in web browser
 - `--output`, `-o` - Output format (json, text, etc.)
 - `--verbose` - Enable verbose output
@@ -581,6 +720,10 @@ glab config set editor vim
 # - browser: web browser to use
 # - glamour_style: style for terminal rendering
 # - host: default GitLab host
+# - remote_alias: git remote variable containing GitLab URL
+# - telemetry: enable/disable telemetry
+# - skip_tls_verify: disable TLS verification
+# - ca_cert: path to CA certificate
 ```
 
 ## Completion
